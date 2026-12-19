@@ -1,0 +1,20 @@
+# Test machine: Fedora 43 with systemd as PID 1, Podman 5 and a normal user "lab"
+# whose systemd user session keeps running without a login (linger).
+FROM registry.fedoraproject.org/fedora:43@sha256:540a478fc25d266a6c63f13050b6dfd6232e9937c8af9025e7eb3c4e6e7d8a51
+
+RUN dnf -y install --setopt=install_weak_deps=False \
+      podman systemd passt fuse-overlayfs shadow-utils procps-ng curl jq wget \
+      && dnf clean all
+
+# useradd also gives lab its subordinate uid/gid ranges. Image layers drop the file
+# capabilities newuidmap/newgidmap normally have, so make them setuid instead.
+RUN useradd -u 1000 -m lab \
+ && grep -q '^lab:' /etc/subuid && grep -q '^lab:' /etc/subgid \
+ && chmod u+s /usr/bin/newuidmap /usr/bin/newgidmap \
+ && mkdir -p /var/lib/systemd/linger && touch /var/lib/systemd/linger/lab
+
+# No console login prompts or units that make no sense in a container.
+RUN systemctl mask systemd-logind-wait.service getty.target console-getty.service systemd-firstboot.service 2>/dev/null || true
+
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]
