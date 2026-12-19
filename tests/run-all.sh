@@ -14,7 +14,7 @@ step() { # step NAME COMMAND...
 in_harness() { bash $H exec "$1"; }
 
 trap 'bash $H down' EXIT
-[ -f tests/no-leaks.sh ] && step "leak scan" bash tests/no-leaks.sh
+step "leak scan" bash -c 'bash tests/no-leaks-test.sh && bash tests/no-leaks.sh'
 step "policy rules" bash -c 'bash tests/rules-test.sh && bash tests/rules.sh'
 step "test machine" bash -c "bash $H build && bash $H up && bash tests/harness.sh"
 if [ "$failed" -eq 0 ]; then

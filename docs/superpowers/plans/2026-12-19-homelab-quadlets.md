@@ -15,7 +15,7 @@
 - Commit as MindCycle `64628617+MindCycle@users.noreply.github.com`; MIT licence, holder "MindCycle"; every Action pinned by full SHA with a version comment; `permissions: contents: read`.
 - No cost: GitHub-hosted runner only.
 - Nothing in the repo or history may contain a real hostname, Tailscale name/address, LAN address, username path, email, phone or password. Example names only: host `lab-host`, user `lab`, domain `lab.example`, addresses from 192.0.2.0/24 (RFC 5737).
-- The reference stack is written fresh; no unit from the lab host is copied.
+- The reference stack is written fresh; no the lab host unit is copied.
 - Only Caddy publishes a port (`8080` on 127.0.0.1); everything else stays on the internal `lab` network.
 - Passwords only via Podman secrets (`Secret=`); no `EnvironmentFile=` and no `Environment=` holding a password, secret or key.
 - Images pinned by `@sha256:` digest, except a unit with `AutoUpdate=registry`, which needs a tag (see Ruling R1).
@@ -177,10 +177,10 @@ Test convention: each test script defines functions named `test_*`, sources `tes
 **Files:** Create `README.md`, `docs/lab.md`, `docs/incidents.md`, `LICENSE`, `SECURITY.md`, `tests/no-leaks.sh`
 
 **Interfaces:**
-- `tests/no-leaks.sh`: fails on `\.ts\.net`, RFC 1918 addresses (`10.`, `172.16–31.`, `192.168.`), `/home/[a-z]` other than `/home/lab`, `/Users/`, `C:\\Users`, email addresses other than `noreply` ones. Run on host by `run-all.sh`.
+- `tests/no-leaks.sh`: fails on `\.ts\.net`, RFC 1918 addresses (`10.`, `172.16–31.`, `192.168.`), home folders other than lab's, macOS and Windows user folders, email addresses other than `noreply` ones. Run on host by `run-all.sh`.
 - A private word list (owner's names, real hostnames, usernames) lives **outside** the repo (scratchpad) and is grepped against the whole history before publishing; it is never committed.
 
-- [ ] **Step 1: Write the failing test:** add a file with `100.64.1.2 host.tail0000.ts.net` and `/home/alice/x`; `bash tests/no-leaks.sh` must fail naming both; delete the file.
+- [ ] **Step 1: Write the failing test:** plant a file with a fake tailnet host name and a fake home folder other than lab's; `bash tests/no-leaks.sh` must fail naming both; delete the file.
 - [ ] **Step 2: Implement** `no-leaks.sh`; run → exit 0 on the clean tree.
 - [ ] **Step 3: Write `docs/lab.md`** from the real lab (facts gathered read-only from the lab host): Fedora Server, rootless Podman 5, ~60 units grouped by area (apps, AI, photos/files, observability), one shared bridge network + per-app networks, data on a separate SSD, ports on 127.0.0.1 behind a tailnet, systemd timers (backup, nightly check, auto-update, image cleanup). Mermaid diagram. Every name generic.
 - [ ] **Step 4: Write `docs/incidents.md`** — 3–4 stories, each: what happened, how it was found, the fix, what changed. Candidates: rootless network namespace without a default route after a Wi-Fi/ethernet change; a search container that must be restarted through systemd, not `podman restart`, or its unit state drifts; a build that ran out of memory until the build heap was raised; a local model whose context window was too small for its callers. Check each against memory/notes; no names, addresses or dates more precise than the month.

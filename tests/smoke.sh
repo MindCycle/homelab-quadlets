@@ -53,4 +53,9 @@ test_proxy_502_when_app_down() {
   wait_for 120 miniflux_ok
   [ "$code" = "502" ] && ok proxy_502_when_app_down || fail proxy_502_when_app_down "got $code"
 }
+test_env_secret_not_in_inspect() {
+  local v; v=$(podman secret inspect --showsecret --format '{{.SecretData}}' searxng-secret)
+  if [ -n "$v" ] && ! podman inspect searxng | grep -qF "$v"; then ok env_secret_not_in_inspect
+  else fail env_secret_not_in_inspect "SearXNG secret visible in podman inspect (or empty secret)"; fi
+}
 run_tests
