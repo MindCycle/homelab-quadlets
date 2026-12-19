@@ -1,0 +1,20 @@
+[Unit]
+Description=Back up the Miniflux database (run by pg-backup.timer)
+# Ordered after Postgres but doesn't start it: a backup with the database down must fail.
+After=postgres.service
+# Manual re-runs (or a restore drill) shouldn't hit systemd's 5-starts-in-10s limit.
+StartLimitIntervalSec=0
+
+[Container]
+ContainerName=pg-backup
+# Same Postgres image as the database, so pg_dump matches the server version.
+Image=docker.io/library/postgres@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+Network=lab.network
+Volume=backups.volume:/backups
+Volume=%h/.config/homelab-quadlets/pg-backup.sh:/usr/local/bin/pg-backup.sh:ro,Z
+Secret=pg-password,type=env,target=PGPASSWORD
+Exec=/bin/sh /usr/local/bin/pg-backup.sh
+
+[Service]
+Type=oneshot
+TimeoutStartSec=900
