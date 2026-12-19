@@ -1,0 +1,24 @@
+[Unit]
+Description=Postgres for Miniflux
+
+[Container]
+ContainerName=postgres
+# postgres:18-alpine, pinned by digest. Update with a reviewed digest bump.
+Image=docker.io/library/postgres@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+Network=lab.network
+Volume=postgres-data.volume:/var/lib/postgresql
+Environment=POSTGRES_USER=miniflux POSTGRES_DB=miniflux POSTGRES_PASSWORD_FILE=/run/secrets/pg-password
+Secret=pg-password,type=mount,mode=0444
+HealthCmd=pg_isready -U miniflux -d miniflux
+HealthInterval=10s
+HealthRetries=5
+HealthStartPeriod=30s
+# Report "started" to systemd only once healthy, so units ordered after this one wait for it.
+Notify=healthy
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

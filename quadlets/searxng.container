@@ -1,0 +1,25 @@
+[Unit]
+Description=SearXNG metasearch
+
+[Container]
+ContainerName=searxng
+# Not pinned: this unit follows the tag and updates itself (podman auto-update).
+# Notify=healthy makes a failed update roll back to the previous image.
+Image=docker.io/searxng/searxng:latest
+AutoUpdate=registry
+Network=lab.network
+Volume=%h/.config/homelab-quadlets/searxng:/etc/searxng:ro,Z
+Volume=searxng-cache.volume:/var/cache/searxng
+Secret=searxng-secret,type=env,target=SEARXNG_SECRET
+HealthCmd=wget -qO- --tries=1 --timeout=5 http://127.0.0.1:8080/healthz
+HealthInterval=15s
+HealthRetries=5
+HealthStartPeriod=30s
+Notify=healthy
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

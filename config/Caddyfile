@@ -1,0 +1,20 @@
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	respond /healthz "OK" 200
+
+	# SearXNG under /search/ (the prefix is stripped before proxying).
+	handle_path /search/* {
+		reverse_proxy searxng:8080
+	}
+
+	handle {
+		reverse_proxy miniflux:8080 {
+			# Fail fast with 502 when the app is down instead of retrying.
+			lb_try_duration 0s
+		}
+	}
+}

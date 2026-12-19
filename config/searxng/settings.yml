@@ -1,0 +1,9 @@
+# Minimal SearXNG settings: defaults plus our base URL. The secret key comes from the
+# SEARXNG_SECRET environment variable (a Podman secret), never from this file.
+use_default_settings: true
+server:
+  base_url: http://127.0.0.1:8080/search/
+  limiter: false
+  image_proxy: false
+search:
+  formats: [html, json]

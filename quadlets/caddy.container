@@ -1,0 +1,25 @@
+[Unit]
+Description=Caddy reverse proxy, the only published port
+# Wants, not Requires: if an app stops, Caddy stays up and answers 502 for it.
+Wants=miniflux.service searxng.service
+After=miniflux.service searxng.service
+
+[Container]
+ContainerName=caddy
+# caddy:2.11.9-alpine, pinned by digest.
+Image=docker.io/library/caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+Network=lab.network
+PublishPort=127.0.0.1:8080:8080
+Volume=%h/.config/homelab-quadlets/Caddyfile:/etc/caddy/Caddyfile:ro,Z
+HealthCmd=wget -qO- --tries=1 --timeout=5 http://127.0.0.1:8080/healthz
+HealthInterval=15s
+HealthRetries=3
+HealthStartPeriod=10s
+Notify=healthy
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=300
+
+[Install]
+WantedBy=default.target

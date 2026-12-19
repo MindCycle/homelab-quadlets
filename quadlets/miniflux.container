@@ -1,0 +1,27 @@
+[Unit]
+Description=Miniflux feed reader
+Requires=postgres.service
+After=postgres.service
+
+[Container]
+ContainerName=miniflux
+# miniflux:2.3.6, pinned by digest.
+Image=docker.io/miniflux/miniflux@sha256:80e9be0525e4aa9f73af94eeead7aa95bbbde719539ca0622ff9c344c6c7e4bf
+Network=lab.network
+Environment=LISTEN_ADDR=0.0.0.0:8080 BASE_URL=http://127.0.0.1:8080/ RUN_MIGRATIONS=1
+Environment=CREATE_ADMIN=1 ADMIN_USERNAME=admin
+Environment=DATABASE_URL_FILE=/run/secrets/miniflux-db-url ADMIN_PASSWORD_FILE=/run/secrets/miniflux-admin-password
+Secret=miniflux-db-url,type=mount,mode=0444
+Secret=miniflux-admin-password,type=mount,mode=0444
+HealthCmd=/usr/bin/miniflux -healthcheck auto
+HealthInterval=10s
+HealthRetries=5
+HealthStartPeriod=20s
+Notify=healthy
+
+[Service]
+Restart=on-failure
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target

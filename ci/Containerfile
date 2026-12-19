@@ -3,7 +3,7 @@
 FROM registry.fedoraproject.org/fedora:43@sha256:540a478fc25d266a6c63f13050b6dfd6232e9937c8af9025e7eb3c4e6e7d8a51
 
 RUN dnf -y install --setopt=install_weak_deps=False \
-      podman systemd passt fuse-overlayfs shadow-utils procps-ng curl jq wget \
+      podman systemd passt iptables-nft fuse-overlayfs shadow-utils procps-ng curl jq wget \
       && dnf clean all
 
 # useradd also gives lab its subordinate uid/gid ranges. Image layers drop the file
@@ -12,6 +12,12 @@ RUN useradd -u 1000 -m lab \
  && grep -q '^lab:' /etc/subuid && grep -q '^lab:' /etc/subgid \
  && chmod u+s /usr/bin/newuidmap /usr/bin/newgidmap \
  && mkdir -p /var/lib/systemd/linger && touch /var/lib/systemd/linger/lab
+
+# Test machine only: netavark's nftables driver hits a rule the WSL2 kernel can't load from a
+# rootless user namespace, so the harness uses netavark's iptables driver. The stack itself
+# doesn't depend on which driver the host uses.
+RUN mkdir -p /etc/containers/containers.conf.d \
+ && printf '[network]\nfirewall_driver = "iptables"\n' > /etc/containers/containers.conf.d/50-firewall.conf
 
 # No console login prompts or units that make no sense in a container.
 RUN systemctl mask systemd-logind-wait.service getty.target console-getty.service systemd-firstboot.service 2>/dev/null || true

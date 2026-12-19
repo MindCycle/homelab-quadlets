@@ -1,4 +1,3 @@
+# One internal bridge network for the stack. Containers find each other by name.
 [Network]
 NetworkName=lab
-Driver=bridge
-Internal=false
