@@ -15,6 +15,9 @@ HealthCmd=wget -qO- --tries=1 --timeout=5 http://127.0.0.1:8080/healthz
 HealthInterval=15s
 HealthRetries=5
 HealthStartPeriod=30s
+# Kill a container that turns unhealthy, so a bad update fails fast and rolls back
+# (proven by tests/rollback.sh with the same settings).
+HealthOnFailure=kill
 Notify=healthy
 
 [Service]

@@ -1,0 +1,19 @@
+# Test unit for auto-update. Follows a tag in a local registry; a new image that fails its
+# health check is killed, so the restart fails and podman auto-update rolls back.
+[Unit]
+Description=Auto-update probe (test only)
+StartLimitIntervalSec=0
+
+[Container]
+ContainerName=probe
+Image=127.0.0.1:5000/probe:stable
+AutoUpdate=registry
+HealthCmd=wget -qO- --tries=1 --timeout=2 http://127.0.0.1:8080/ok
+HealthInterval=2s
+HealthRetries=2
+HealthStartPeriod=2s
+HealthOnFailure=kill
+Notify=healthy
+
+[Service]
+TimeoutStartSec=60

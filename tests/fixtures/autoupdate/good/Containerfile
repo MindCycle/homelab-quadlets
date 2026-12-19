@@ -1,0 +1,4 @@
+FROM docker.io/library/busybox@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+ARG VERSION=v1
+RUN mkdir /www && echo "$VERSION" > /www/ok
+CMD ["httpd", "-f", "-p", "8080", "-h", "/www"]
