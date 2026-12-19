@@ -53,6 +53,11 @@ test_proxy_502_when_app_down() {
   wait_for 120 miniflux_ok
   [ "$code" = "502" ] && ok proxy_502_when_app_down || fail proxy_502_when_app_down "got $code"
 }
+test_auto_update_timer_enabled() {
+  # AutoUpdate=registry is only a label; podman-auto-update.timer is what runs the updates.
+  systemctl --user list-timers podman-auto-update.timer --no-pager | grep -q podman-auto-update.service \
+    && ok auto_update_timer_enabled || fail auto_update_timer_enabled "podman-auto-update.timer not scheduled"
+}
 test_env_secret_not_in_inspect() {
   local v; v=$(podman secret inspect --showsecret --format '{{.SecretData}}' searxng-secret)
   if [ -n "$v" ] && ! podman inspect searxng | grep -qF "$v"; then ok env_secret_not_in_inspect

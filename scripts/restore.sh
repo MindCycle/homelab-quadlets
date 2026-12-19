@@ -10,13 +10,15 @@ units=${XDG_CONFIG_HOME:-$HOME/.config}/containers/systemd
 image=$(sed -n 's/^Image=//p' "$units/postgres.container")
 pg() { podman run --rm --network lab -v backups:/backups:ro --secret pg-password,type=env,target=PGPASSWORD "$image" "$@"; }
 
-if ! pg sh -c '[ -s "/backups/$1" ] && pg_restore -l "/backups/$1" >/dev/null' sh "$name"; then
+# Read the whole dump first (-f /dev/null reads every table's data, not just the table of contents).
+if ! pg sh -c '[ -s "/backups/$1" ] && pg_restore -f /dev/null "/backups/$1"' sh "$name" 2>/dev/null; then
   echo "refusing to restore $name: missing, empty or not a readable dump" >&2; exit 2
 fi
 echo "stopping Miniflux"
 systemctl --user stop miniflux.service
 trap 'systemctl --user start miniflux.service' EXIT
-pg pg_restore --clean --if-exists --no-owner -h postgres -U miniflux -d miniflux "/backups/$name"
+# One transaction: if anything fails, the database is left as it was.
+pg pg_restore --clean --if-exists --no-owner --single-transaction --exit-on-error -h postgres -U miniflux -d miniflux "/backups/$name"
 systemctl --user start miniflux.service
 trap - EXIT
 for _ in $(seq 60); do

@@ -6,7 +6,7 @@ Dates are to the month.
 ## 1. Every container lost the internet
 
 **December 2026.** Several services failed at once with connection timeouts: mail sync
-stopped, a bank API timed out, scheduled fetches failed. Pages served from the lab still worked,
+stopped, an external API timed out, scheduled fetches failed. Pages served from the lab still worked,
 so it looked like an outage somewhere else.
 
 **Found by** checking the routing table *inside* the rootless network namespace, which is not

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fails if a file in the repo looks like it holds private network or personal details:
-# tailnet names, private (RFC 1918) addresses, home folders other than /home/lab,
+# tailnet names and addresses, private (RFC 1918) addresses, home folders other than /home/lab,
 # Windows/macOS user folders, or email addresses (other than GitHub noreply ones).
 # Owner-specific words are checked separately with a list that is never committed.
 set -u
@@ -8,6 +8,8 @@ cd "$(dirname "$0")/.."
 mapfile -t files < <(git ls-files -co --exclude-standard | grep -vE '^tests/no-leaks(-test)?\.sh$')
 patterns=(
   '[A-Za-z0-9-]+\.ts\.net'
+  '\b100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]{1,3}\.[0-9]{1,3}\b'
+  'fd7a:115c:a1e0'
   '\b10\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\b'
   '\b172\.(1[6-9]|2[0-9]|3[01])\.[0-9]{1,3}\.[0-9]{1,3}\b'
   '\b192\.168\.[0-9]{1,3}\.[0-9]{1,3}\b'

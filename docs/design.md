@@ -5,7 +5,7 @@ Date: 2026-12-19. Status: approved by the owner ("Yes").
 ## Why
 A public portfolio project showing Linux and container operations: systemd, rootless Podman,
 networking, secrets, backups and updates. The owner runs a real home lab on rootless Podman
-Quadlets (about 60 units); the other four portfolio repos don't cover this.
+Quadlets (about 50 units); the other four portfolio repos don't cover this.
 
 ## Goals
 1. **Write-up of the real lab** (docs/): a diagram, how units, networks, volumes, timers and

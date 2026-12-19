@@ -32,8 +32,8 @@ flowchart LR
 | Health and start order | `HealthCmd=` on every service; `Notify=healthy` so dependants start only once a service is healthy |
 | One way in | only Caddy publishes a port, on `127.0.0.1`; Postgres is reachable only on the internal network |
 | Backups | `pg-backup.timer` runs a oneshot container: `pg_dump`, check it reads back, then rename; keep 7 |
-| Restore | `scripts/restore.sh <file>` refuses unsafe names and empty or unreadable dumps, stops the app, restores, waits for healthy |
-| Updates | SearXNG follows its tag with `AutoUpdate=registry`; `HealthOnFailure=kill` + `Notify=healthy` make a bad image fail fast so `podman auto-update` rolls back |
+| Restore | `scripts/restore.sh <file>` reads the whole dump first and refuses unsafe names, empty or cut-off dumps; then restores in one transaction, so a failure leaves the database as it was |
+| Updates | `podman-auto-update.timer` runs daily; SearXNG follows its tag with `AutoUpdate=registry`; `HealthOnFailure=kill` + `Notify=healthy` make a bad image fail fast so `podman auto-update` rolls back |
 
 **Pinned or auto-updated?** A unit can't do both: auto-update needs a tag to follow, a digest
 never changes. Stateful or user-facing services are pinned and updated by a reviewed digest bump.
@@ -60,12 +60,12 @@ changes under the app.
 
 | Suite | Checks |
 |---|---|
-| leak scan | no tailnet names, private addresses, home folders or email addresses in the repo |
-| policy rules | every unit has a health check, a pinned image (unless auto-updating), no password in `Environment=`, no `EnvironmentFile=`, only Caddy publishes a port and only on 127.0.0.1; each rule is tested against a bad unit |
+| leak scan | no tailnet names or addresses, private addresses, home folders or email addresses in the repo |
+| policy rules | every unit has a health check, a pinned image (unless auto-updating), no password variable in `Environment=`, no `EnvironmentFile=`, only Caddy publishes a port and only on 127.0.0.1; each rule is tested against a bad unit |
 | test machine | Fedora 43 with systemd as PID 1, rootless Podman, a lingering user session |
 | lint | Quadlet's generator converts every unit and `systemd-analyze verify` accepts them; a unit with a typo is rejected |
-| smoke | all four services healthy; only Caddy published; the password isn't in `podman inspect`; a second install keeps the secrets; the stack comes back via `default.target`; Caddy answers 502 within seconds when Miniflux is down |
-| backup and restore | a user created, backed up, deleted and restored; 9 backups leave 7; a backup with Postgres down fails and writes nothing; empty dumps and unsafe names are refused |
+| smoke | all four services healthy; only Caddy published; the password isn't in `podman inspect`; a second install keeps the secrets; the stack comes back via `default.target`; the auto-update timer is scheduled; Caddy answers 502 within seconds when Miniflux is down |
+| backup and restore | a user created, backed up, deleted and restored; 9 backups leave 7; a backup with Postgres down fails and writes nothing; empty dumps, dumps cut off halfway and unsafe names are refused, leaving the data unchanged |
 | auto-update and roll back | with a local registry: a good image is applied, `--dry-run` reports `pending`, a bad image is rolled back. The test fails if `HealthOnFailure=kill` and `Notify=healthy` are removed |
 
 Local run (Docker Desktop on Windows, WSL2): **all suites pass in about 4 minutes** from a

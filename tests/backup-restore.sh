@@ -48,6 +48,17 @@ test_restore_refuses_empty_dump() {
   in_volume 'rm -f /backups/bad.dump'
   [ "$code" = 2 ] && user_exists after-backup && ok restore_refuses_empty_dump || fail restore_refuses_empty_dump "exit $code"
 }
+test_restore_refuses_truncated_dump() {
+  systemctl --user start pg-backup.service || { fail restore_refuses_truncated_dump "backup failed"; return; }
+  delete_user after-backup
+  api -X POST $URL/v1/users -d '{"username":"after-backup","password":"after-backup-pass-1"}' >/dev/null
+  # Keep the table of contents but cut the data off halfway.
+  podman run --rm -v backups:/backups docker.io/library/busybox:1.37 sh -c \
+    'f=$(ls -1t /backups/*.dump | head -1); head -c $(( $(wc -c < "$f") / 2 )) "$f" > /backups/half.dump'
+  bash scripts/restore.sh half.dump >/dev/null 2>&1; local code=$?
+  in_volume 'rm -f /backups/half.dump'
+  [ "$code" = 2 ] && user_exists after-backup && ok restore_refuses_truncated_dump || fail restore_refuses_truncated_dump "exit $code"
+}
 test_restore_refuses_path() {
   bash scripts/restore.sh ../etc/passwd >/dev/null 2>&1; local code=$?
   [ "$code" = 2 ] && ok restore_refuses_path || fail restore_refuses_path "exit $code"

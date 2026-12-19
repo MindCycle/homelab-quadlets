@@ -57,8 +57,7 @@ flowchart LR
   reachable by their own app containers. Containers find each other by container name.
 - **Data.** State lives on a separate SSD as bind mounts (about 60 of them) with `:Z` SELinux
   labels, so the system disk can be rebuilt without touching data.
-- **Access.** Web UIs are published on `127.0.0.1` and reached over a private tailnet, not
-  exposed to the internet.
+- **Access.** Web UIs are reached over a private tailnet, not exposed to the internet.
 - **Health.** Health checks on the services that have a cheap probe; 17 of them use
   `HealthOnFailure=kill`, so a hung container is killed and restarted by systemd
   (`Restart=on-failure`) instead of sitting "running" but dead.

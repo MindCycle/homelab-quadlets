@@ -15,7 +15,7 @@
 - Commit as MindCycle `64628617+MindCycle@users.noreply.github.com`; MIT licence, holder "MindCycle"; every Action pinned by full SHA with a version comment; `permissions: contents: read`.
 - No cost: GitHub-hosted runner only.
 - Nothing in the repo or history may contain a real hostname, Tailscale name/address, LAN address, username path, email, phone or password. Example names only: host `lab-host`, user `lab`, domain `lab.example`, addresses from 192.0.2.0/24 (RFC 5737).
-- The reference stack is written fresh; no the lab host unit is copied.
+- The reference stack is written fresh; no unit from the lab host is copied.
 - Only Caddy publishes a port (`8080` on 127.0.0.1); everything else stays on the internal `lab` network.
 - Passwords only via Podman secrets (`Secret=`); no `EnvironmentFile=` and no `Environment=` holding a password, secret or key.
 - Images pinned by `@sha256:` digest, except a unit with `AutoUpdate=registry`, which needs a tag (see Ruling R1).

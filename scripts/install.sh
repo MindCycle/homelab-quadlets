@@ -15,4 +15,6 @@ bash scripts/make-secrets.sh
 systemctl --user daemon-reload
 systemctl --user start caddy.service
 systemctl --user enable --now pg-backup.timer >/dev/null 2>&1
+# AutoUpdate=registry is only a label: this timer is what runs podman auto-update (daily).
+systemctl --user enable --now podman-auto-update.timer >/dev/null 2>&1
 echo "installed: http://127.0.0.1:8080/"

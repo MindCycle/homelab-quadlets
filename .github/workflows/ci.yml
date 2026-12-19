@@ -22,6 +22,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Ubuntu 24.04 blocks unprivileged user namespaces through AppArmor, which rootless Podman
+      # inside the test machine needs.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       # Every suite runs inside a Fedora 43 test machine with systemd and a rootless user.
       - run: bash tests/run-all.sh
       - if: failure()
