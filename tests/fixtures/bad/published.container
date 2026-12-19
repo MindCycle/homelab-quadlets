@@ -1,0 +1,4 @@
+[Container]
+Image=docker.io/library/busybox@sha256:aaaa
+PublishPort=8080:80
+HealthCmd=true
